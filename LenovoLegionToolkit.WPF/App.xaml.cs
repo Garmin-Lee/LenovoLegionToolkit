@@ -401,6 +401,7 @@ public partial class App
 
     public async Task ShutdownAsync()
     {
+        await SafeExecuteAsync<FanCurveBoostController>(c => c.StopAsync());
         await SafeExecuteAsync<MaxFanController>(c => c.ShutdownAsync());
         await SafeExecuteAsync<IndicatorLightController>(c => c.StopAsync());
         await SafeExecuteAsync<AIController>(c => c.StopAsync());
@@ -455,6 +456,7 @@ public partial class App
             var reason = e.ReasonSessionEnding == ReasonSessionEnding.Logoff ? "Logoff" : "Shutdown";
             Log.Instance.Trace($"System SessionEnding triggered. Reason: {reason}");
 
+            IoCContainer.TryResolve<FanCurveBoostController>()?.Cancel();
             IoCContainer.TryResolve<MaxFanController>()?.ReleaseHoldNow();
 
             ExecuteShutdownLogic();
@@ -999,6 +1001,7 @@ public partial class App
     private static async Task<bool> InitMaxFanAsync()
     {
         await IoCContainer.Resolve<MaxFanController>().RecoverAsync();
+        await IoCContainer.Resolve<FanCurveBoostController>().StartAsync();
         return true;
     }
 

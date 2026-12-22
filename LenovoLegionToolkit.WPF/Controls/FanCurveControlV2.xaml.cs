@@ -41,7 +41,7 @@ public partial class FanCurveControlV2
         return size;
     }
 
-    public void SetFanTableInfo(FanTableInfo fanTableInfo, FanTable minimumFanTable)
+    public void SetFanTableInfo(FanTableInfo fanTableInfo, FanTable minimumFanTable, int maximumLevel = FanTable.MaxFirmwareLevel)
     {
         _sliders.Clear();
         _slidersGrid.Children.Clear();
@@ -50,7 +50,7 @@ public partial class FanCurveControlV2
 
         for (var i = 0; i < tableValues.Length; i++)
         {
-            var slider = GenerateSlider(i, 0, 10);
+            var slider = GenerateSlider(i, 0, maximumLevel);
             slider.Value = tableValues[i];
             _sliders.Add(slider);
             _slidersGrid.Children.Add(slider);
@@ -245,7 +245,9 @@ public partial class FanCurveControlV2
             }
         };
 
-        private readonly List<(TextBlock Temperature, TextBlock FanSpeed, ushort[] Temps, ushort[] FanSpeeds)> _rows = [];
+        private readonly List<(TextBlock Temperature, TextBlock FanSpeed, ushort[] Temps, ushort[] FanSpeeds, bool CanBoost)> _rows = [];
+
+        private const int BoostRpm = 7000;
 
         private FanTableData[]? _builtFor;
 
@@ -263,10 +265,10 @@ public partial class FanCurveControlV2
                 Build(tableData);
             }
 
-            foreach (var (temperatureTextBlock, fanSpeedTextBlock, temps, fanSpeeds) in _rows)
+            foreach (var (temperatureTextBlock, fanSpeedTextBlock, temps, fanSpeeds, canBoost) in _rows)
             {
                 temperatureTextBlock.Text = FormatTemperature(temps, index);
-                fanSpeedTextBlock.Text = FormatFanSpeed(fanSpeeds, value);
+                fanSpeedTextBlock.Text = FormatFanSpeed(fanSpeeds, value, canBoost);
             }
         }
 
@@ -286,7 +288,7 @@ public partial class FanCurveControlV2
 
             foreach (var td in rows)
             {
-                AddRow(GetLabel(td), GetTemps(tableData, td), td.FanSpeeds);
+                AddRow(GetLabel(td), GetTemps(tableData, td), td.FanSpeeds, td.Type is not (FanTableType.CPUSensor or FanTableType.SystemFan));
             }
         }
 
@@ -306,7 +308,7 @@ public partial class FanCurveControlV2
                 .FirstOrDefault() ?? fan.Temps;
         }
 
-        private void AddRow(string label, ushort[] temps, ushort[] fanSpeeds)
+        private void AddRow(string label, ushort[] temps, ushort[] fanSpeeds, bool canBoost)
         {
             var row = _rows.Count;
 
@@ -335,7 +337,7 @@ public partial class FanCurveControlV2
             _grid.Children.Add(separatorTextBlock);
             _grid.Children.Add(fanSpeedTextBlock);
 
-            _rows.Add((temperatureTextBlock, fanSpeedTextBlock, temps, fanSpeeds));
+            _rows.Add((temperatureTextBlock, fanSpeedTextBlock, temps, fanSpeeds, canBoost));
         }
 
         private static int GetFanOrder(byte fanId) => fanId switch
@@ -369,8 +371,17 @@ public partial class FanCurveControlV2
             return temp >= 127 ? "-" : $"{temp}{Resource.Celsius}";
         }
 
-        private static string FormatFanSpeed(ushort[] fanSpeeds, int value)
+        private static string FormatFanSpeed(ushort[] fanSpeeds, int value, bool canBoost)
         {
+            if (value >= FanTable.MaxFirmwareLevel)
+            {
+                if (canBoost)
+                    return $"≈{BoostRpm} {Resource.RPM}";
+
+                // This sensor stays with the firmware, which tops out at its last level.
+                value = FanTable.MaxFirmwareLevel - 1;
+            }
+
             if (fanSpeeds is null || value < 0 || value >= fanSpeeds.Length)
             {
                 return "-";

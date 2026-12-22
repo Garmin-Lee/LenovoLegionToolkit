@@ -258,6 +258,12 @@ public readonly struct FanTable
     // ReSharper restore IdentifierTypo
     // ReSharper restore InconsistentNaming
 
+    /// <summary>Highest level that the firmware accepts.</summary>
+    public const ushort MaxFirmwareLevel = 10;
+
+    /// <summary>Above the firmware limit: handled by FanCurveBoostController, never sent to the firmware.</summary>
+    public const ushort BoostLevel = 11;
+
     public FanTable(ushort[] fanTable)
     {
         if (fanTable.Length != 10)
@@ -278,6 +284,8 @@ public readonly struct FanTable
         FSS8 = fanTable[8];
         FSS9 = fanTable[9];
     }
+
+    public FanTable ToFirmwareTable() => new(GetTable().Select(level => Math.Min(level, MaxFirmwareLevel)).ToArray()) { FSTM = FSTM, FSID = FSID, FSTL = FSTL };
 
     public ushort[] GetTable()
     {

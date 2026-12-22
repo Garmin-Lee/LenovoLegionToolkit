@@ -8,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using LenovoLegionToolkit.Lib;
 using LenovoLegionToolkit.Lib.Controllers.GodMode;
+using LenovoLegionToolkit.Lib.Controllers.LegionEc;
 using LenovoLegionToolkit.Lib.Extensions;
 using LenovoLegionToolkit.Lib.Features;
 using LenovoLegionToolkit.Lib.Settings;
@@ -43,6 +44,9 @@ public partial class GodModeSettingsWindow
         InitializeComponent();
         IsVisibleChanged += GodModeSettingsWindow_IsVisibleChanged;
     }
+
+    private static async Task<int> GetMaximumFanLevelAsync() =>
+        await IoCContainer.Resolve<MaxFanController>().IsSupportedAsync() ? FanTable.BoostLevel : FanTable.MaxFirmwareLevel;
 
     private Control InitializeFanControlContainer(MachineInformation mi)
     {
@@ -296,7 +300,7 @@ public partial class GodModeSettingsWindow
                 }
                 else if (FanControl is Controls.FanCurveControlV2 v2)
                 {
-                    v2.SetFanTableInfo(preset.FanTableInfo.Value, minimum);
+                    v2.SetFanTableInfo(preset.FanTableInfo.Value, minimum, await GetMaximumFanLevelAsync());
                 }
 
                 _fanCurveCardControl.Visibility = Visibility.Visible;
@@ -429,7 +433,7 @@ public partial class GodModeSettingsWindow
                 }
                 else if (FanControl is Controls.FanCurveControlV2 v2)
                 {
-                    v2.SetFanTableInfo(defaultTableInfo, minimum);
+                    v2.SetFanTableInfo(defaultTableInfo, minimum, await GetMaximumFanLevelAsync());
                 }
             }
         }
@@ -564,7 +568,7 @@ public partial class GodModeSettingsWindow
         }
         else if (FanControl is Controls.FanCurveControlV2 v2)
         {
-            v2.SetFanTableInfo(defaultInfo, minimum);
+            v2.SetFanTableInfo(defaultInfo, minimum, await GetMaximumFanLevelAsync());
         }
     }
 

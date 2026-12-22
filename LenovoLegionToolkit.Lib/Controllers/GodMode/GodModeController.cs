@@ -399,7 +399,7 @@ public class GodModeController(
                     Log.Instance.Trace($"Fan table invalid, replacing with default...");
                     fanTable = await GetDefaultFanTableAsync().ConfigureAwait(false);
                 }
-                await WMI.LenovoFanMethod.FanSetTableAsync(fanTable.GetBytes()).ConfigureAwait(false);
+                await WMI.LenovoFanMethod.FanSetTableAsync(fanTable.ToFirmwareTable().GetBytes()).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -1054,6 +1054,7 @@ public class GodModeController(
 
     public async Task<bool> SetFanTableWithVerifyAsync(FanTable fanTable)
     {
+        fanTable = fanTable.ToFirmwareTable();
         var expected = fanTable.GetTable();
         int maxAttempts = 3;
         int delayMs = 100;
@@ -1545,7 +1546,7 @@ public class GodModeController(
     {
         var minimumFanTable = await GetMinimumFanTableAsync().ConfigureAwait(false);
         var minimum = minimumFanTable.GetTable();
-        return fanTable.GetTable().Where((t, i) => t < minimum[i] || t > 10u).IsEmpty();
+        return fanTable.GetTable().Where((t, i) => t < minimum[i] || t > FanTable.BoostLevel).IsEmpty();
     }
 
     private async Task<FanTableInfo?> GetFanTableInfoAsync(GodModeSettings.GodModeSettingsStore.Preset preset, FanTableData[]? fanTableData)

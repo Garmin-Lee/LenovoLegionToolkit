@@ -49,9 +49,13 @@ public sealed class MaxFanController
     private LegionEcChannel? _channel;
     private Task? _loop;
     private volatile bool _requested;
+    private volatile bool _curveRequested;
     private volatile bool _engaged;
 
+    /// <summary>The manual lock only, not the fan curve.</summary>
     public bool IsRequested => _requested;
+
+    private bool IsWanted => _requested || _curveRequested;
 
     public Task<bool> IsSupportedAsync() => LegionEcSupport.IsSupportedAsync();
 
@@ -63,7 +67,7 @@ public sealed class MaxFanController
 
         using (await _lock.LockAsync().ConfigureAwait(false))
         {
-            if (_requested || _engaged)
+            if (IsWanted || _engaged)
                 return;
 
             var status = await Task.Run(() => GetStatus()).ConfigureAwait(false);
@@ -76,7 +80,12 @@ public sealed class MaxFanController
         }
     }
 
-    public async Task SetAsync(bool enabled)
+    public Task SetAsync(bool enabled) => SetAsync(enabled, false);
+
+    /// <summary>Requested by the fan curve. The fans stay at full speed while either request is active.</summary>
+    public Task SetCurveBoostAsync(bool enabled) => SetAsync(enabled, true);
+
+    private async Task SetAsync(bool enabled, bool curve)
     {
         if (enabled && Mutex.TryOpenExisting(LegacySessionMutex, out var legacy))
         {
@@ -89,7 +98,10 @@ public sealed class MaxFanController
 
         using (await _lock.LockAsync().ConfigureAwait(false))
         {
-            _requested = enabled;
+            if (curve)
+                _curveRequested = enabled;
+            else
+                _requested = enabled;
 
             try
             {
@@ -98,10 +110,10 @@ public sealed class MaxFanController
             catch (Exception ex)
             {
                 // Transient WMI or EC contention: the loop keeps retrying towards the requested state.
-                Log.Instance.Trace($"Max fan request not completed yet, retrying in background. [enabled={enabled}]", ex);
+                Log.Instance.Trace($"Max fan request not completed yet, retrying in background. [enabled={enabled}, curve={curve}]", ex);
             }
 
-            if (_requested || _engaged)
+            if (IsWanted || _engaged)
                 EnsureLoop();
         }
     }
@@ -109,10 +121,11 @@ public sealed class MaxFanController
     /// <summary>Used on app exit. Gives up after a while so that exiting never hangs.</summary>
     public async Task ShutdownAsync()
     {
-        if (!_requested && !_engaged)
+        if (!IsWanted && !_engaged)
             return;
 
         _requested = false;
+        _curveRequested = false;
 
         for (var attempt = 0; attempt < 3 && _engaged; attempt++)
         {
@@ -135,6 +148,7 @@ public sealed class MaxFanController
             return;
 
         _requested = false;
+        _curveRequested = false;
         SetHold(false);
     }
 
@@ -162,11 +176,11 @@ public sealed class MaxFanController
                 }
                 catch (Exception ex)
                 {
-                    Log.Instance.Trace($"Max fan check failed, will retry. [requested={_requested}, engaged={_engaged}]", ex);
+                    Log.Instance.Trace($"Max fan check failed, will retry. [requested={_requested}, curve={_curveRequested}, engaged={_engaged}]", ex);
                     delay = RetryInterval;
                 }
 
-                if (!_requested && !_engaged)
+                if (!IsWanted && !_engaged)
                 {
                     _loop = null;
                     return;
@@ -181,7 +195,7 @@ public sealed class MaxFanController
     private async Task ReconcileAsync()
     {
         // On battery the fans go back to automatic control; the lock returns with AC power.
-        if (_requested && IsOnAc())
+        if (IsWanted && IsOnAc())
             await EngageAsync().ConfigureAwait(false);
         else if (_engaged)
             await ReleaseAsync().ConfigureAwait(false);
@@ -259,5 +273,5 @@ public sealed class MaxFanController
         }
     }
 
-    private static bool IsOnAc() => global::System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != global::System.Windows.Forms.PowerLineStatus.Offline;
+    internal static bool IsOnAc() => global::System.Windows.Forms.SystemInformation.PowerStatus.PowerLineStatus != global::System.Windows.Forms.PowerLineStatus.Offline;
 }
