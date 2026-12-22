@@ -41,6 +41,8 @@ public sealed class FanCurveBoostController(GodModeSettings settings, MaxFanCont
         if (_loop is not null || !await maxFanController.IsSupportedAsync().ConfigureAwait(false))
             return;
 
+        // Full speed may have been taken over from before a restart.
+        _boosting = maxFanController.IsCurveBoostRequested;
         _loop = Task.Run(() => LoopAsync(_cts.Token));
     }
 

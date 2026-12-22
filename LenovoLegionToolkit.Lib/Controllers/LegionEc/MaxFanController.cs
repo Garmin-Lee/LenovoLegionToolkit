@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using LenovoLegionToolkit.Lib.Resources;
+using LenovoLegionToolkit.Lib.Settings;
 using LenovoLegionToolkit.Lib.System;
 using LenovoLegionToolkit.Lib.System.Management;
 using LenovoLegionToolkit.Lib.Utils;
@@ -17,7 +18,7 @@ namespace LenovoLegionToolkit.Lib.Controllers.LegionEc;
 /// target is written again. Setting the "hold PWM" flag after loading the target stops that loop, so
 /// the speed no longer depends on how often, or how quickly, WMI requests get through.
 /// </summary>
-public sealed class MaxFanController
+public sealed class MaxFanController(MaxFanSettings settings, GodModeSettings godModeSettings)
 {
     private readonly record struct Status(byte Pwm1, byte Pwm2, bool Held1, bool Held2)
     {
@@ -27,6 +28,8 @@ public sealed class MaxFanController
     }
 
     private const byte HoldMask = 0x40;
+    private const ushort FanControl = 0x04AB;
+    private const byte AutomaticMask = 0x08;
     private const ushort Fan1Pwm = 0x0502;
     private const ushort Fan1Flags = 0x0506;
     private const ushort Fan2Pwm = 0x0529;
@@ -43,6 +46,7 @@ public sealed class MaxFanController
     private static readonly TimeSpan WmiTimeout = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan AutomaticTimeout = TimeSpan.FromSeconds(4);
 
     private readonly AsyncLock _lock = new();
 
@@ -55,11 +59,17 @@ public sealed class MaxFanController
     /// <summary>The manual lock only, not the fan curve.</summary>
     public bool IsRequested => _requested;
 
+    public bool IsCurveBoostRequested => _curveRequested;
+
     private bool IsWanted => _requested || _curveRequested;
 
     public Task<bool> IsSupportedAsync() => LegionEcSupport.IsSupportedAsync();
 
-    /// <summary>Clears a hold left behind by a crash, so the fans follow temperature again.</summary>
+    /// <summary>
+    /// Takes over a hold from a toolkit that was updated, restarted or crashed. Must run before the fan curve is
+    /// applied, because that clears the hold. The manual lock is resumed. Anything else belongs to the fan curve,
+    /// and <see cref="FanCurveBoostController"/> decides whether to keep it.
+    /// </summary>
     public async Task RecoverAsync()
     {
         if (!await IsSupportedAsync().ConfigureAwait(false) || !PawnIOHelper.IsPawnIOServiceRunning())
@@ -72,10 +82,15 @@ public sealed class MaxFanController
 
             var status = await Task.Run(() => GetStatus()).ConfigureAwait(false);
             if (!status.IsAnyHeld)
+            {
+                SaveLocked(false);
                 return;
+            }
 
-            Log.Instance.Trace($"Found a leftover fan hold, releasing. [status={status}]");
+            Log.Instance.Trace($"Taking over a fan hold. [locked={settings.Store.Locked}, status={status}]");
             _engaged = true;
+            _requested = settings.Store.Locked;
+            _curveRequested = !_requested;
             EnsureLoop();
         }
     }
@@ -101,7 +116,10 @@ public sealed class MaxFanController
             if (curve)
                 _curveRequested = enabled;
             else
+            {
                 _requested = enabled;
+                SaveLocked(enabled);
+            }
 
             try
             {
@@ -126,6 +144,7 @@ public sealed class MaxFanController
 
         _requested = false;
         _curveRequested = false;
+        SaveLocked(false);
 
         for (var attempt = 0; attempt < 3 && _engaged; attempt++)
         {
@@ -243,9 +262,63 @@ public sealed class MaxFanController
             Log.Instance.Trace($"Fan step down failed.", ex);
         }
 
+        // The "automatic" target also zeroes both PWM duties, so the fans stop before they spin up again.
+        // Writing the curve makes the firmware reload it, which selects automatic control and keeps the
+        // current duty. The firmware then ramps down slowly by itself.
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            await WMI.LenovoFanMethod.FanSetTableAsync(GetFirmwareCurve().GetBytes()).WaitAsync(WmiTimeout).ConfigureAwait(false);
+
+            if (await WaitForAutomaticAsync().ConfigureAwait(false))
+            {
+                Log.Instance.Trace($"Fans follow the firmware curve. [attempt={attempt}, status={await Task.Run(() => GetStatus()).ConfigureAwait(false)}]");
+                _engaged = false;
+                return;
+            }
+        }
+
+        Log.Instance.Trace($"Firmware did not reload the fan curve, stepping down manually.");
+
+        foreach (var target in new[] { 36, 29, 22 })
+        {
+            await SetTargetAsync(target).ConfigureAwait(false);
+            await Task.Delay(1500).ConfigureAwait(false);
+        }
+
         await SetTargetAsync(AutomaticTarget).ConfigureAwait(false);
 
         _engaged = false;
+    }
+
+    private async Task<bool> WaitForAutomaticAsync()
+    {
+        var deadline = Environment.TickCount64 + (long)AutomaticTimeout.TotalMilliseconds;
+
+        do
+        {
+            await Task.Delay(300).ConfigureAwait(false);
+
+            if (await Task.Run(() => (Channel.Read(FanControl) & AutomaticMask) != 0).ConfigureAwait(false))
+                return true;
+        } while (Environment.TickCount64 < deadline);
+
+        return false;
+    }
+
+    private FanTable GetFirmwareCurve()
+    {
+        var store = godModeSettings.Store;
+        var table = store.Presets.TryGetValue(store.ActivePresetId, out var preset) ? preset.FanTable : null;
+        return (table ?? new FanTable([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])).ToFirmwareTable();
+    }
+
+    private void SaveLocked(bool locked)
+    {
+        if (settings.Store.Locked == locked)
+            return;
+
+        settings.Store.Locked = locked;
+        settings.SynchronizeStore();
     }
 
     private static async Task SetTargetAsync(int value)

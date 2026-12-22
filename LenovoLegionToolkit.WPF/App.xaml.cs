@@ -233,6 +233,9 @@ public partial class App
 
         var totalSw = Stopwatch.StartNew();
 
+        // Before the power mode, which applies the fan curve and would drop a hold that is still active.
+        await SafeInitAsync(InitMaxFanAsync, "Max Fan Recovery");
+
         var initTasks = new List<Task>
         {
             SafeInitAsync(LogSoftwareStatusAsync, "Software Status"),
@@ -283,7 +286,7 @@ public partial class App
 
             await SafeInitAsync(InitAIControllerAsync, "AI Controller");
             await SafeInitAsync(InitHWiNFOAsync, "HWiNFO Integration");
-            await SafeInitAsync(InitMaxFanAsync, "Max Fan Recovery");
+            await SafeInitAsync(InitFanCurveBoostAsync, "Fan Curve Boost");
             await SafeInitAsync(InitIndicatorLightsAsync, "Indicator Lights");
             await SafeInitAsync(InitIpcServerAsync, "IPC Server");
         });
@@ -1001,6 +1004,11 @@ public partial class App
     private static async Task<bool> InitMaxFanAsync()
     {
         await IoCContainer.Resolve<MaxFanController>().RecoverAsync();
+        return true;
+    }
+
+    private static async Task<bool> InitFanCurveBoostAsync()
+    {
         await IoCContainer.Resolve<FanCurveBoostController>().StartAsync();
         return true;
     }

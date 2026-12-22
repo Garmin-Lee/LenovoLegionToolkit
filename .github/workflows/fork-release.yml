@@ -92,6 +92,7 @@ jobs:
         @"
         基于官方 ${{ steps.version.outputs.official }}，另加：
         - 锁定最大转速（Legion Y9000X 83FD / NSCN32WW）
+        - 自定义模式风扇曲线增加约 7000 RPM 的顶档，关闭时平缓降速
         - 电源键颜色与接口灯
 
         SHA-256: ``$hash``

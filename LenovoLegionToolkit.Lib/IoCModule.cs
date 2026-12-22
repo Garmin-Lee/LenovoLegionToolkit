@@ -55,6 +55,7 @@ public class IoCModule : Module
         builder.Register<SunriseSunsetSettings>();
         builder.Register<UpdateSettings>();
         builder.Register<IndicatorLightSettings>();
+        builder.Register<MaxFanSettings>();
         builder.Register<LampArraySettings>();
         builder.Register<SpecialKeySettings>();
         builder.Register<ITSModeSettings>();
