@@ -92,6 +92,8 @@ internal sealed class LegionEcChannel : IDisposable
     {
         // Fan flags: hold PWM
         0x0506 or 0x052D => 0x40,
+        // Show hidden BIOS menus once
+        0x0DD2 => 0x02,
         // Factory indicator bitmap
         0x09E0 => 0x1B,
         0x09E1 => 0x4C,

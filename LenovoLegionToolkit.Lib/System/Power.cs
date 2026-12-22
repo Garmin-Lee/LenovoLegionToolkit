@@ -39,6 +39,18 @@ public static class Power
         await CMD.RunAsync("shutdown", "/r /t 0").ConfigureAwait(false);
     }
 
+    public static async Task<bool> RestartToFirmwareAsync()
+    {
+        Log.Instance.Trace($"Restarting to firmware settings...");
+
+        var (exitCode, output) = await CMD.RunAsync("shutdown", "/r /fw /t 0").ConfigureAwait(false);
+        if (exitCode == 0)
+            return true;
+
+        Log.Instance.Trace($"Restart to firmware settings failed. [exitCode={exitCode}, output={output}]");
+        return false;
+    }
+
     private static async Task<bool?> IsAcFitForOc()
     {
         try

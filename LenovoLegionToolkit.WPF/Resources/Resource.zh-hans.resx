@@ -3965,6 +3965,22 @@
   <data name="Yes" xml:space="preserve">
     <value>是</value>
   </data>
+  <data name="BiosMenu_Title" xml:space="preserve">
+    <value>BIOS 高级菜单</value>
+  </data>
+  <data name="BiosMenu_Message" xml:space="preserve">
+    <value>重启进入 BIOS，并显示隐藏的高级菜单。</value>
+  </data>
+  <data name="BiosMenu_Open" xml:space="preserve">
+    <value>进入</value>
+  </data>
+  <data name="BiosMenu_Restart_Message" xml:space="preserve">
+    <value>下次进入 BIOS 时会显示高级菜单，仅一次有效。
+现在重启吗？也可以稍后自己重启，开机时按 F2 进入。</value>
+  </data>
+  <data name="BiosMenu_Restart_Failed" xml:space="preserve">
+    <value>无法自动进入 BIOS，请手动重启并按 F2。</value>
+  </data>
   <data name="IndicatorLights_Title" xml:space="preserve">
     <value>电源键灯光</value>
   </data>

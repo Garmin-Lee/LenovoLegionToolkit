@@ -157,6 +157,7 @@ public class IoCModule : Module
         builder.Register<SpectrumKeyboardBacklightController>();
         builder.Register<IndicatorLightController>();
         builder.Register<MaxFanController>();
+        builder.Register<BiosMenuController>();
         builder.Register<FanCurveBoostController>();
         builder.Register<PowerButtonLedController>();
         builder.Register<WindowsPowerModeController>();

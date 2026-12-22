@@ -41,6 +41,7 @@ public static class DashboardItemExtensions
         DashboardItem.ItsMode => SymbolRegular.Gauge24,
         DashboardItem.MaxFan => SymbolRegular.TopSpeed24,
         DashboardItem.IndicatorLights => SymbolRegular.Lightbulb24,
+        DashboardItem.BiosMenu => SymbolRegular.DeveloperBoard24,
         _ => throw new InvalidOperationException($"Invalid DashboardItem {dashboardItem}"),
     };
 
@@ -74,6 +75,7 @@ public static class DashboardItemExtensions
         DashboardItem.ItsMode => Resource.ITSModeControl_Title,
         DashboardItem.MaxFan => Resource.MaxFanControl_Title,
         DashboardItem.IndicatorLights => Resource.IndicatorLights_Title,
+        DashboardItem.BiosMenu => Resource.BiosMenu_Title,
         _ => throw new InvalidOperationException($"Invalid DashboardItem {dashboardItem}"),
     };
 
@@ -121,6 +123,7 @@ public static class DashboardItemExtensions
             DashboardItem.ItsMode => [new ITSModeControl()],
             DashboardItem.MaxFan => [new MaxFanControl()],
             DashboardItem.IndicatorLights => [new IndicatorLightsControl()],
+            DashboardItem.BiosMenu => [new BiosMenuControl()],
             _ => throw new InvalidOperationException($"Invalid DashboardItem {dashboardItem}"),
         };
     }

@@ -128,7 +128,8 @@ public readonly struct DashboardGroup(DashboardGroupType type, string? customNam
                 DashboardItem.IndicatorLights,
                 DashboardItem.TouchpadLock,
                 DashboardItem.FnLock,
-                DashboardItem.WinKeyLock)
+                DashboardItem.WinKeyLock,
+                DashboardItem.BiosMenu)
         };
 
         if (Compatibility.HasLenovoPowerManagementDevice() || AppFlags.Instance.Debug)

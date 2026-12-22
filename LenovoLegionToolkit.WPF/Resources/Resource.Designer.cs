@@ -11466,6 +11466,51 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to BIOS Advanced Menu.
+        /// </summary>
+        public static string BiosMenu_Title {
+            get {
+                return ResourceManager.GetString("BiosMenu_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restart to BIOS setup with the hidden advanced menus visible.
+        /// </summary>
+        public static string BiosMenu_Message {
+            get {
+                return ResourceManager.GetString("BiosMenu_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open.
+        /// </summary>
+        public static string BiosMenu_Open {
+            get {
+                return ResourceManager.GetString("BiosMenu_Open", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The advanced menus will be visible the next time BIOS setup is opened, one time only.
+        /// </summary>
+        public static string BiosMenu_Restart_Message {
+            get {
+                return ResourceManager.GetString("BiosMenu_Restart_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not restart to BIOS setup. Restart and press F2 instead.
+        /// </summary>
+        public static string BiosMenu_Restart_Failed {
+            get {
+                return ResourceManager.GetString("BiosMenu_Restart_Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Hold both fans at 100%.
         /// </summary>
         public static string MaxFanControl_Message {

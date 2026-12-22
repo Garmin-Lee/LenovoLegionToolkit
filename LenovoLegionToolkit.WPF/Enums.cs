@@ -41,7 +41,8 @@ public enum DashboardItem
     WhiteKeyboardBacklight,
     ItsMode,
     MaxFan,
-    IndicatorLights
+    IndicatorLights,
+    BiosMenu
 }
 
 public enum GradientDirection
