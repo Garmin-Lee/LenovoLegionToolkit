@@ -54,6 +54,7 @@ public class IoCModule : Module
         builder.Register<SpectrumKeyboardSettings>();
         builder.Register<SunriseSunsetSettings>();
         builder.Register<UpdateSettings>();
+        builder.Register<IndicatorLightSettings>();
         builder.Register<LampArraySettings>();
         builder.Register<SpecialKeySettings>();
         builder.Register<ITSModeSettings>();
@@ -153,6 +154,7 @@ public class IoCModule : Module
         builder.Register<SensorsGroupController>(true);
         builder.Register<SmartFnLockController>();
         builder.Register<SpectrumKeyboardBacklightController>();
+        builder.Register<IndicatorLightController>();
         builder.Register<MaxFanController>();
         builder.Register<PowerButtonLedController>();
         builder.Register<WindowsPowerModeController>();
