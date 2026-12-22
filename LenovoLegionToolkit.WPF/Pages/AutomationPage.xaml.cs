@@ -216,6 +216,7 @@ public partial class AutomationPage
             new OsdAutomationStep(default),
             new OsdLockPositionAutomationStep(default),
             new FanMaxSpeedAutomationStep(default),
+            new MaxFanAutomationStep(default),
         };
 
         var registry = IoCContainer.Resolve<IAutomationStepRegistry>();

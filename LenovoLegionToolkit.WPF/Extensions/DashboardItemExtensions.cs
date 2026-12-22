@@ -39,6 +39,8 @@ public static class DashboardItemExtensions
         DashboardItem.WinKeyLock => SymbolRegular.Keyboard24,
         DashboardItem.WhiteKeyboardBacklight => SymbolRegular.Keyboard24,
         DashboardItem.ItsMode => SymbolRegular.Gauge24,
+        DashboardItem.MaxFan => SymbolRegular.TopSpeed24,
+        DashboardItem.IndicatorLights => SymbolRegular.Lightbulb24,
         _ => throw new InvalidOperationException($"Invalid DashboardItem {dashboardItem}"),
     };
 
@@ -70,6 +72,8 @@ public static class DashboardItemExtensions
         DashboardItem.WinKeyLock => Resource.WinKeyControl_Title,
         DashboardItem.WhiteKeyboardBacklight => Resource.WhiteKeyboardBacklightControl_Title,
         DashboardItem.ItsMode => Resource.ITSModeControl_Title,
+        DashboardItem.MaxFan => Resource.MaxFanControl_Title,
+        DashboardItem.IndicatorLights => Resource.IndicatorLights_Title,
         _ => throw new InvalidOperationException($"Invalid DashboardItem {dashboardItem}"),
     };
 
@@ -115,6 +119,8 @@ public static class DashboardItemExtensions
             DashboardItem.WinKeyLock => [new WinKeyControl()],
             DashboardItem.WhiteKeyboardBacklight => [new WhiteKeyboardBacklightControl(), new OneLevelWhiteKeyboardBacklightControl()],
             DashboardItem.ItsMode => [new ITSModeControl()],
+            DashboardItem.MaxFan => [new MaxFanControl()],
+            DashboardItem.IndicatorLights => [new IndicatorLightsControl()],
             _ => throw new InvalidOperationException($"Invalid DashboardItem {dashboardItem}"),
         };
     }

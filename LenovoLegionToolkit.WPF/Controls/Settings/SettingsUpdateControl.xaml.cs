@@ -44,7 +44,7 @@ public partial class SettingsUpdateControl
             _updateCheckFrequencyComboBox.Visibility = Visibility.Visible;
             _updateCheckFrequencyComboBox.SetItems(Enum.GetValues<UpdateCheckFrequency>(), _updateSettings.Store.UpdateCheckFrequency, t => t.GetDisplayName());
             _updateMethodComboBox.Visibility = Visibility.Visible;
-            _updateMethodComboBox.SetItems(Enum.GetValues<UpdateMethod>(), _updateSettings.Store.UpdateMethod, t => t.GetDisplayName());
+            _updateMethodComboBox.SetItems([UpdateMethod.GitHub], UpdateMethod.GitHub, t => t.GetDisplayName());
             _updateChannelComboBox.Visibility = Visibility.Visible;
             var channels = Enum.GetValues<UpdateChannel>()
                 .Where(c => c != UpdateChannel.Test);

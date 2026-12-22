@@ -1931,5 +1931,14 @@ namespace LenovoLegionToolkit.Lib.Resources {
                 return ResourceManager.GetString("WinKeyState_On", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The standalone LegionControl app is running. Exit it first..
+        /// </summary>
+        public static string LegionEc_LegacyAppRunning {
+            get {
+                return ResourceManager.GetString("LegionEc_LegacyAppRunning", resourceCulture);
+            }
+        }
     }
 }

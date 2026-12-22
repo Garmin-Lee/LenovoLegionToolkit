@@ -33,6 +33,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<EmbeddedResource Include="Resources\PawnIO\LpcACPIEC.bin" LogicalName="LenovoLegionToolkit.Lib.Resources.PawnIO.LpcACPIEC.bin" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Compile Update="Resources\Resource.Designer.cs">
 			<DesignTime>True</DesignTime>
 			<AutoGen>True</AutoGen>

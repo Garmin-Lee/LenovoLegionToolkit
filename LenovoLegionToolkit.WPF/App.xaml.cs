@@ -15,6 +15,7 @@ using LenovoLegionToolkit.Lib;
 using LenovoLegionToolkit.Lib.Automation;
 using LenovoLegionToolkit.Lib.Controllers;
 using LenovoLegionToolkit.Lib.Controllers.GodMode;
+using LenovoLegionToolkit.Lib.Controllers.LegionEc;
 using LenovoLegionToolkit.Lib.Controllers.Sensors;
 using LenovoLegionToolkit.Lib.Extensions;
 using LenovoLegionToolkit.Lib.Features;
@@ -282,6 +283,8 @@ public partial class App
 
             await SafeInitAsync(InitAIControllerAsync, "AI Controller");
             await SafeInitAsync(InitHWiNFOAsync, "HWiNFO Integration");
+            await SafeInitAsync(InitMaxFanAsync, "Max Fan Recovery");
+            await SafeInitAsync(InitIndicatorLightsAsync, "Indicator Lights");
             await SafeInitAsync(InitIpcServerAsync, "IPC Server");
         });
 
@@ -398,6 +401,8 @@ public partial class App
 
     public async Task ShutdownAsync()
     {
+        await SafeExecuteAsync<MaxFanController>(c => c.ShutdownAsync());
+        await SafeExecuteAsync<IndicatorLightController>(c => c.StopAsync());
         await SafeExecuteAsync<AIController>(c => c.StopAsync());
 
         await SafeExecuteAsync<RGBKeyboardBacklightController>(async c =>
@@ -449,6 +454,8 @@ public partial class App
         {
             var reason = e.ReasonSessionEnding == ReasonSessionEnding.Logoff ? "Logoff" : "Shutdown";
             Log.Instance.Trace($"System SessionEnding triggered. Reason: {reason}");
+
+            IoCContainer.TryResolve<MaxFanController>()?.ReleaseHoldNow();
 
             ExecuteShutdownLogic();
         }
@@ -980,6 +987,18 @@ public partial class App
             await feature.ApplyInternalProfileAsync().ConfigureAwait(false);
         }
 
+        return true;
+    }
+
+    private static async Task<bool> InitIndicatorLightsAsync()
+    {
+        await IoCContainer.Resolve<IndicatorLightController>().StartAsync();
+        return true;
+    }
+
+    private static async Task<bool> InitMaxFanAsync()
+    {
+        await IoCContainer.Resolve<MaxFanController>().RecoverAsync();
         return true;
     }
 

@@ -39,7 +39,9 @@ public enum DashboardItem
     FnLock,
     WinKeyLock,
     WhiteKeyboardBacklight,
-    ItsMode
+    ItsMode,
+    MaxFan,
+    IndicatorLights
 }
 
 public enum GradientDirection

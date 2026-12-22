@@ -1,0 +1,31 @@
+<controls:AbstractRefreshingControl
+    x:Class="LenovoLegionToolkit.WPF.Controls.Dashboard.IndicatorLightsControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:LenovoLegionToolkit.WPF.Controls"
+    xmlns:custom="clr-namespace:LenovoLegionToolkit.WPF.Controls.Custom"
+    xmlns:resources="clr-namespace:LenovoLegionToolkit.WPF.Resources"
+    xmlns:wpfui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <custom:CardControl Margin="0,0,0,8" Icon="Lightbulb24">
+        <custom:CardControl.Header>
+            <controls:CardHeaderControl Title="{x:Static resources:Resource.IndicatorLights_Title}" Subtitle="{x:Static resources:Resource.IndicatorLights_Message}" />
+        </custom:CardControl.Header>
+        <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+            <ComboBox
+                x:Name="_colorComboBox"
+                MinWidth="165"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="{x:Static resources:Resource.IndicatorLights_Title}"
+                SelectionChanged="ColorComboBox_SelectionChanged" />
+            <TextBlock
+                Margin="16,0,8,0"
+                VerticalAlignment="Center"
+                Text="{x:Static resources:Resource.IndicatorLights_Ports}" />
+            <wpfui:ToggleSwitch
+                x:Name="_portsToggle"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="{x:Static resources:Resource.IndicatorLights_Ports}"
+                Click="PortsToggle_Click" />
+        </StackPanel>
+    </custom:CardControl>
+</controls:AbstractRefreshingControl>

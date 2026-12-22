@@ -3943,10 +3943,55 @@ Logging will be enabled automatically, if you choose to continue.</value>
   <data name="WinKeyControl_Message" xml:space="preserve">
     <value>Only works on built-in keyboard.</value>
   </data>
+  <data name="MaxFanControl_Title" xml:space="preserve">
+    <value>Lock Fans at Maximum</value>
+  </data>
+  <data name="MaxFanControl_Message" xml:space="preserve">
+    <value>Hold both fans at 100% (about 7000 RPM), above the normal full speed limit. Requires AC power.</value>
+  </data>
   <data name="WinKeyControl_Title" xml:space="preserve">
     <value>Windows Key Lock</value>
   </data>
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
+  </data>
+  <data name="IndicatorLights_Title" xml:space="preserve">
+    <value>Power Button Color</value>
+  </data>
+  <data name="IndicatorLights_Message" xml:space="preserve">
+    <value>Set the power button color and the rear port lights.</value>
+  </data>
+  <data name="IndicatorLights_Ports" xml:space="preserve">
+    <value>Port lights</value>
+  </data>
+  <data name="IndicatorLights_Color_Firmware" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="IndicatorLights_Color_PowerMode" xml:space="preserve">
+    <value>Follow power mode</value>
+  </data>
+  <data name="IndicatorLights_Color_White" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="IndicatorLights_Color_Red" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="IndicatorLights_Color_Green" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="IndicatorLights_Color_Blue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="IndicatorLights_Color_Purple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="IndicatorLights_Color_Cyan" xml:space="preserve">
+    <value>Cyan</value>
+  </data>
+  <data name="IndicatorLights_Color_Yellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="IndicatorLights_Color_Off" xml:space="preserve">
+    <value>Off</value>
   </data>
 </root>

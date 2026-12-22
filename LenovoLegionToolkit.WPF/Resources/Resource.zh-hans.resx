@@ -3953,10 +3953,55 @@
   <data name="WinKeyControl_Message" xml:space="preserve">
     <value>仅在内置键盘上生效。开启后 Win 键按下不再有反应。</value>
   </data>
+  <data name="MaxFanControl_Title" xml:space="preserve">
+    <value>锁定最大转速</value>
+  </data>
+  <data name="MaxFanControl_Message" xml:space="preserve">
+    <value>让两只风扇固定在 100%（约 7000 RPM），高于普通全速上限。需要连接电源。</value>
+  </data>
   <data name="WinKeyControl_Title" xml:space="preserve">
     <value>禁用 Win 键</value>
   </data>
   <data name="Yes" xml:space="preserve">
     <value>是</value>
+  </data>
+  <data name="IndicatorLights_Title" xml:space="preserve">
+    <value>电源键灯光</value>
+  </data>
+  <data name="IndicatorLights_Message" xml:space="preserve">
+    <value>设置电源键颜色和后部接口灯。</value>
+  </data>
+  <data name="IndicatorLights_Ports" xml:space="preserve">
+    <value>接口灯</value>
+  </data>
+  <data name="IndicatorLights_Color_Firmware" xml:space="preserve">
+    <value>默认（固件控制）</value>
+  </data>
+  <data name="IndicatorLights_Color_PowerMode" xml:space="preserve">
+    <value>跟随性能模式</value>
+  </data>
+  <data name="IndicatorLights_Color_White" xml:space="preserve">
+    <value>白色</value>
+  </data>
+  <data name="IndicatorLights_Color_Red" xml:space="preserve">
+    <value>红色</value>
+  </data>
+  <data name="IndicatorLights_Color_Green" xml:space="preserve">
+    <value>绿色</value>
+  </data>
+  <data name="IndicatorLights_Color_Blue" xml:space="preserve">
+    <value>蓝色</value>
+  </data>
+  <data name="IndicatorLights_Color_Purple" xml:space="preserve">
+    <value>紫色</value>
+  </data>
+  <data name="IndicatorLights_Color_Cyan" xml:space="preserve">
+    <value>青色</value>
+  </data>
+  <data name="IndicatorLights_Color_Yellow" xml:space="preserve">
+    <value>黄色</value>
+  </data>
+  <data name="IndicatorLights_Color_Off" xml:space="preserve">
+    <value>关闭</value>
   </data>
 </root>

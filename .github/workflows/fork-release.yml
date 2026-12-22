@@ -1,0 +1,101 @@
+name: Fork release
+
+# Every day: merge the newest official release with this fork, build it and publish an installer.
+# The merge is not pushed. If it conflicts or does not compile, nothing is published and the run
+# fails, which makes GitHub send an email.
+
+on:
+  schedule:
+    - cron: '17 20 * * *'
+  workflow_dispatch:
+  push:
+    branches: [ legion-max ]
+    paths-ignore: [ '**.md' ]
+
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  release:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM: LenovoLegionToolkit-Team/LenovoLegionToolkit
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+      with:
+        ref: legion-max
+        fetch-depth: 0
+
+    # GitHub turns schedules off after 60 days without commits. Enabling it again resets that.
+    - name: Keep schedule alive
+      run: gh api -X PUT "repos/$env:GITHUB_REPOSITORY/actions/workflows/fork-release.yml/enable"
+
+    - name: Find newest official release
+      id: version
+      run: |
+        $tags = gh api "repos/$env:UPSTREAM/releases?per_page=30" --jq '.[] | select(.draft == false) | .tag_name'
+        if ($LASTEXITCODE -ne 0) { throw 'Could not list official releases.' }
+        $official = $tags | Where-Object { $_ -match '^v\d+\.\d+\.\d+\.\d+$' } | Sort-Object { [Version]$_.Substring(1) } | Select-Object -Last 1
+        if (-not $official) { throw 'No official release found.' }
+
+        # 2.38.0.16 with fork revision 1 becomes 2.38.0.1601
+        $v = [Version]$official.Substring(1)
+        $revision = [int](Get-Content fork/revision.txt)
+        $version = "$($v.Major).$($v.Minor).$($v.Build).$($v.Revision * 100 + $revision)"
+
+        gh release view "v$version" --repo $env:GITHUB_REPOSITORY *> $null
+        $needed = $LASTEXITCODE -ne 0
+        "official=$official", "version=$version", "needed=$($needed.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+        Write-Host "Official: $official, fork: $version, build needed: $needed"
+        exit 0
+
+    - name: Merge official release
+      if: steps.version.outputs.needed == 'true'
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git fetch "https://github.com/$env:UPSTREAM.git" "refs/tags/${{ steps.version.outputs.official }}"
+        git merge --no-edit FETCH_HEAD
+        if ($LASTEXITCODE -ne 0) { git diff --name-only --diff-filter=U; throw 'The official release conflicts with this fork.' }
+
+    - name: Setup .NET
+      if: steps.version.outputs.needed == 'true'
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 9.0.x
+
+    - name: Build
+      if: steps.version.outputs.needed == 'true'
+      run: ./fork/build.ps1 -Version ${{ steps.version.outputs.version }}
+
+    - name: Publish
+      if: steps.version.outputs.needed == 'true'
+      run: |
+        $version = '${{ steps.version.outputs.version }}'
+        $installer = "build_installer/LenovoLegionToolkitSetup-v$version.exe"
+        Move-Item build_installer/LenovoLegionToolkitSetup.exe $installer
+        $source = "build_installer/source-v$version.zip"
+        git archive --format=zip -o $source HEAD
+        $hash = (Get-FileHash $installer -Algorithm SHA256).Hash
+
+        @"
+        基于官方 ${{ steps.version.outputs.official }}，另加：
+        - 锁定最大转速（Legion Y9000X 83FD / NSCN32WW）
+        - 电源键颜色与接口灯
+
+        SHA-256: ``$hash``
+        "@ | Out-File notes.md -Encoding utf8
+
+        gh release create "v$version" $installer $source --repo $env:GITHUB_REPOSITORY --target legion-max --title "v$version" --notes-file notes.md --latest
+        if ($LASTEXITCODE -ne 0) { throw 'Publishing failed.' }

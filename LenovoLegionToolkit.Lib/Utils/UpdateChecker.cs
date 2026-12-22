@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using LenovoLegionToolkit.Lib.Extensions;
@@ -32,6 +33,10 @@ public class UpdateChecker
     private static readonly Dictionary<string, ProjectEntry> ProjectEntries = new();
     private const string UrlObfuscatedHex = "0e8bbf50ba83e10b709f8cff655bed580e7b88658f3bfb7c94";
     private static string? _serverUrl;
+
+    // This fork publishes its own builds. Official builds do not contain its features.
+    private const string FORK_OWNER = "Garmin-Lee";
+    private const string FORK_REPOSITORY = "LenovoLegionToolkit";
 
     private const string TRUSTED_SIGNATURE_THUMBPRINT = "5A6C3448B4D2FECBAA7EE1BB592E4A7EEE6FB7A8";
     private const int MAX_RETRY_COUNT = 3;
@@ -71,6 +76,9 @@ public class UpdateChecker
     {
         using (await _updateSemaphore.LockAsync().ConfigureAwait(false))
         {
+            // The update server only knows official builds.
+            _updateSettings.Store.UpdateMethod = UpdateMethod.GitHub;
+
             if (Disable)
             {
                 _lastUpdate = DateTime.UtcNow;
@@ -96,7 +104,7 @@ public class UpdateChecker
                     var productInformation = new ProductHeaderValue("LenovoLegionToolkit-UpdateChecker");
                     var connection = new Connection(productInformation, adapter);
                     var githubClient = new GitHubClient(connection);
-                    var releases = await githubClient.Repository.Release.GetAll("LenovoLegionToolkit-Team", "LenovoLegionToolkit", new ApiOptions { PageSize = 5 }).ConfigureAwait(false);
+                    var releases = await githubClient.Repository.Release.GetAll(FORK_OWNER, FORK_REPOSITORY, new ApiOptions { PageSize = 5 }).ConfigureAwait(false);
 
                     var thisReleaseVersion = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(0, 0, 0, 0);
                     var thisBuildDate = Assembly.GetEntryAssembly()?.GetBuildDateTime() ?? new DateTime(2000, 1, 1);
@@ -110,7 +118,7 @@ public class UpdateChecker
 
                     var updates = releases
                         .Where(r => !r.Draft)
-                        .Where(r => IsMatchingChannel(r, updateChannel))
+                        .Where(r => !r.Prerelease)
                         .Where(r => (r.PublishedAt ?? r.CreatedAt).UtcDateTime >= thisBuildDate)
                         .Select(r => new { Release = r, Version = TryParseReleaseVersion(r.TagName) })
                         .Where(r => r.Version is not null && r.Version > thisReleaseVersion)
@@ -253,7 +261,8 @@ public class UpdateChecker
                 }
             }
 
-            await Task.Run(() => VerifySignature(tempPath), cancellationToken).ConfigureAwait(false);
+            var expectedHash = GetPublishedHash(_updates.OrderByDescending(u => u.Version).First().Description);
+            await Task.Run(() => VerifyHash(tempPath, expectedHash), cancellationToken).ConfigureAwait(false);
 
             return tempPath;
         }
@@ -271,108 +280,31 @@ public class UpdateChecker
         _ => throw new ArgumentException(nameof(_updateSettings.Store.UpdateCheckFrequency))
     };
 
-    private static void VerifySignature(string filePath)
+    // The fork has no code signing certificate. The release workflow publishes the installer's
+    // SHA-256 in the release notes instead.
+    private static string GetPublishedHash(string? releaseNotes)
     {
-        try
-        {
-            VerifyAuthenticodeSignature(filePath);
-
-#pragma warning disable SYSLIB0057
-            using var baseCert = X509Certificate.CreateFromSignedFile(filePath);
-#pragma warning restore SYSLIB0057
-            using var cert = new X509Certificate2(baseCert);
-
-            if (!cert.Thumbprint.Equals(TRUSTED_SIGNATURE_THUMBPRINT, StringComparison.OrdinalIgnoreCase))
-            {
-                var detail = $"Thumbprint mismatch (Actual: {cert.Thumbprint})";
-                throw new SecurityException(string.Format(Resource.UpdateChecker_Security_Thumbprint, detail));
-            }
-        }
-        catch (Exception ex)
-        {
-            try
-            {
-                if (File.Exists(filePath))
-                {
-                    File.Delete(filePath);
-                }
-            }
-            catch { /* Ignore */ }
-
-            Log.Instance.Trace($"Signature verification failed for '{filePath}': {ex.Message}");
-
-            if (ex is SecurityException)
-                throw;
-
-            throw new SecurityException(string.Format(Resource.UpdateChecker_Security_Invalid, ex.Message), ex);
-        }
+        var match = Regex.Match(releaseNotes ?? string.Empty, @"SHA-256:\s*`?([0-9a-fA-F]{64})\b");
+        return match.Success
+            ? match.Groups[1].Value
+            : throw new SecurityException(string.Format(Resource.UpdateChecker_Security_Invalid, "SHA-256 missing"));
     }
 
-    private static unsafe void VerifyAuthenticodeSignature(string filePath)
+    private static void VerifyHash(string filePath, string expectedHash)
     {
-        var action = PInvoke.WINTRUST_ACTION_GENERIC_VERIFY_V2;
+        string actualHash;
+        using (var stream = File.OpenRead(filePath))
+            actualHash = Convert.ToHexString(SHA256.HashData(stream));
 
-        fixed (char* fileName = filePath)
-        {
-            var fileInfo = new WINTRUST_FILE_INFO
-            {
-                cbStruct = (uint)sizeof(WINTRUST_FILE_INFO),
-                pcwszFilePath = fileName,
-            };
+        if (actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
+            return;
 
-            var trustData = new WINTRUST_DATA
-            {
-                cbStruct = (uint)sizeof(WINTRUST_DATA),
-                dwUIChoice = WINTRUST_DATA_UICHOICE.WTD_UI_NONE,
-                fdwRevocationChecks = WINTRUST_DATA_REVOCATION_CHECKS.WTD_REVOKE_NONE,
-                dwUnionChoice = WINTRUST_DATA_UNION_CHOICE.WTD_CHOICE_FILE,
-                dwStateAction = WINTRUST_DATA_STATE_ACTION.WTD_STATEACTION_VERIFY,
-                dwProvFlags = WINTRUST_DATA_PROVIDER_FLAGS.WTD_REVOCATION_CHECK_NONE
-                              | WINTRUST_DATA_PROVIDER_FLAGS.WTD_CACHE_ONLY_URL_RETRIEVAL,
-                dwUIContext = WINTRUST_DATA_UICONTEXT.WTD_UICONTEXT_INSTALL,
-            };
-            trustData.Anonymous.pFile = &fileInfo;
-
-            var result = PInvoke.WinVerifyTrust(HWND.Null, ref action, &trustData);
-
-            trustData.dwStateAction = WINTRUST_DATA_STATE_ACTION.WTD_STATEACTION_CLOSE;
-            PInvoke.WinVerifyTrust(HWND.Null, ref action, &trustData);
-
-            if (result != 0)
-                throw new SecurityException(string.Format(Resource.UpdateChecker_Security_Authenticode, $"0x{result:X8}"));
-        }
+        File.Delete(filePath);
+        Log.Instance.Trace($"Installer hash mismatch. [expected={expectedHash}, actual={actualHash}]");
+        throw new SecurityException(string.Format(Resource.UpdateChecker_Security_Invalid, "SHA-256 mismatch"));
     }
 
     #region GitHub Methods
-
-    private static bool IsMatchingChannel(Release release, UpdateChannel updateChannel)
-    {
-        switch (updateChannel)
-        {
-            case UpdateChannel.Stable:
-                return IsReleaseOnBranch(release, "master") && !release.Prerelease;
-            case UpdateChannel.Beta:
-                return IsReleaseOnBranch(release, "master") && release.Prerelease;
-            case UpdateChannel.Dev:
-                return IsReleaseOnBranch(release, "dev") && !release.Prerelease;
-            case UpdateChannel.Test:
-                return IsReleaseOnBranch(release, "test") && !release.Prerelease;
-            default:
-                return false;
-        }
-    }
-
-    private static bool IsReleaseOnBranch(Release release, string branch)
-    {
-        var target = release.TargetCommitish;
-
-        if (string.IsNullOrWhiteSpace(target))
-            return branch.Equals("master", StringComparison.OrdinalIgnoreCase);
-
-        return target.Equals(branch, StringComparison.OrdinalIgnoreCase)
-               || target.EndsWith($"/{branch}", StringComparison.OrdinalIgnoreCase)
-               || target.EndsWith($"\\{branch}", StringComparison.OrdinalIgnoreCase);
-    }
 
     private static Version? TryParseReleaseVersion(string? tagName)
     {

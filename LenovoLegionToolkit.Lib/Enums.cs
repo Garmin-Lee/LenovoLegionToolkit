@@ -1146,6 +1146,28 @@ public enum WinKeyChanged
 {
 }
 
+public enum IndicatorLightColor
+{
+    Firmware,
+    PowerMode,
+    White,
+    Red,
+    Green,
+    Blue,
+    Purple,
+    Cyan,
+    Yellow,
+    Off
+}
+
+public enum MaxFanState
+{
+    [Display(ResourceType = typeof(Resource), Name = "WinKeyState_Off")]
+    Off,
+    [Display(ResourceType = typeof(Resource), Name = "WinKeyState_On")]
+    On
+}
+
 public enum WinKeyState
 {
     [Display(ResourceType = typeof(Resource), Name = "WinKeyState_Off")]

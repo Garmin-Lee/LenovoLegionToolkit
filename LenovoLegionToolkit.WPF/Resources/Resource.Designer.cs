@@ -11466,6 +11466,24 @@ namespace LenovoLegionToolkit.WPF.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hold both fans at 100%.
+        /// </summary>
+        public static string MaxFanControl_Message {
+            get {
+                return ResourceManager.GetString("MaxFanControl_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lock Fans at Maximum.
+        /// </summary>
+        public static string MaxFanControl_Title {
+            get {
+                return ResourceManager.GetString("MaxFanControl_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Windows Key Lock.
         /// </summary>
         public static string WinKeyControl_Title {
@@ -11480,6 +11498,123 @@ namespace LenovoLegionToolkit.WPF.Resources {
         public static string Yes {
             get {
                 return ResourceManager.GetString("Yes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Power Button Color.
+        /// </summary>
+        public static string IndicatorLights_Title {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set the power button color and the rear port lights..
+        /// </summary>
+        public static string IndicatorLights_Message {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Port lights.
+        /// </summary>
+        public static string IndicatorLights_Ports {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Ports", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default.
+        /// </summary>
+        public static string IndicatorLights_Color_Firmware {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_Firmware", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Follow power mode.
+        /// </summary>
+        public static string IndicatorLights_Color_PowerMode {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_PowerMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to White.
+        /// </summary>
+        public static string IndicatorLights_Color_White {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_White", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Red.
+        /// </summary>
+        public static string IndicatorLights_Color_Red {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_Red", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Green.
+        /// </summary>
+        public static string IndicatorLights_Color_Green {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_Green", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blue.
+        /// </summary>
+        public static string IndicatorLights_Color_Blue {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_Blue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purple.
+        /// </summary>
+        public static string IndicatorLights_Color_Purple {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_Purple", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cyan.
+        /// </summary>
+        public static string IndicatorLights_Color_Cyan {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_Cyan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yellow.
+        /// </summary>
+        public static string IndicatorLights_Color_Yellow {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_Yellow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Off.
+        /// </summary>
+        public static string IndicatorLights_Color_Off {
+            get {
+                return ResourceManager.GetString("IndicatorLights_Color_Off", resourceCulture);
             }
         }
     }

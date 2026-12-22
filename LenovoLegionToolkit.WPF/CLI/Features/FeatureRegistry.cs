@@ -16,6 +16,7 @@ public static class FeatureRegistry
         new FeatureRegistration<HDRState>("hdr"),
         new FeatureRegistration<HybridModeState>("hybrid-mode"),
         new FeatureRegistration<InstantBootState>("instant-boot"),
+        new FeatureRegistration<MaxFanState>("max-fan"),
         new FeatureRegistration<MicrophoneState>("microphone"),
         new FeatureRegistration<OneLevelWhiteKeyboardBacklightState>("one-level-white-keyboard-backlight"),
         new FeatureRegistration<OverDriveState>("over-drive"),

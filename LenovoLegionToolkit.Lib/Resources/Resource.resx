@@ -759,4 +759,7 @@
     <value>On</value>
     <comment>Informs the user that WinLock is or will be turned on.</comment>
   </data>
+  <data name="LegionEc_LegacyAppRunning" xml:space="preserve">
+    <value>The standalone LegionControl app is running. Exit it first.</value>
+  </data>
 </root>

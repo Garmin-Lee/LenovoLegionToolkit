@@ -744,4 +744,7 @@
     <value>开</value>
     <comment>Informs the user that WinLock is or will be turned on.</comment>
   </data>
+  <data name="LegionEc_LegacyAppRunning" xml:space="preserve">
+    <value>旧的“Legion 控制中心”正在运行，请先退出它。</value>
+  </data>
 </root>

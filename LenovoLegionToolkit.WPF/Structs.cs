@@ -101,6 +101,7 @@ public readonly struct DashboardGroup(DashboardGroupType type, string? customNam
         {
             new(DashboardGroupType.Power, null,
                 DashboardItem.PowerMode,
+                DashboardItem.MaxFan,
                 DashboardItem.BatteryMode,
                 DashboardItem.BatteryNightChargeMode,
                 DashboardItem.AlwaysOnUsb,
@@ -124,6 +125,7 @@ public readonly struct DashboardGroup(DashboardGroupType type, string? customNam
                 DashboardItem.PanelLogoBacklight,
                 DashboardItem.PortsBacklight,
                 DashboardItem.PowerButtonLed,
+                DashboardItem.IndicatorLights,
                 DashboardItem.TouchpadLock,
                 DashboardItem.FnLock,
                 DashboardItem.WinKeyLock)
@@ -133,7 +135,7 @@ public readonly struct DashboardGroup(DashboardGroupType type, string? customNam
         {
             var chargeThresholdGroup = groups.First(g => g.Type == DashboardGroupType.Power);
             var chargeThresholdItems = chargeThresholdGroup.Items.ToList();
-            chargeThresholdItems.Insert(3, DashboardItem.ChargeThreshold);
+            chargeThresholdItems.Insert(4, DashboardItem.ChargeThreshold);
             groups[0] = new(DashboardGroupType.Power, null, chargeThresholdItems.ToArray());
         }
 

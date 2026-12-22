@@ -634,6 +634,7 @@ public class AutomationPipelineControl : UserControl
                 OsdAutomationStep s => new OsdAutomationStepControl(s),
                 OsdLockPositionAutomationStep s => new OsdLockPositionAutomationStepControl(s),
                 FanMaxSpeedAutomationStep s => new FanMaxSpeedAutomationStepControl(s),
+                MaxFanAutomationStep s => new MaxFanAutomationStepControl(s),
                 _ => throw new InvalidOperationException("Unknown step type"),
             };
         }
