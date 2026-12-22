@@ -62,7 +62,7 @@ internal sealed class LegionEcChannel : IDisposable
         }
     }
 
-    public byte Read(ushort address) => Retry(() => Locked(() => ReadCore(address)));
+    public byte Read(ushort address) => Retry(() => Locked(() => ReadStable(address)));
 
     /// <summary>Changes the masked bits of a byte and verifies them.</summary>
     public void Update(ushort address, byte value, byte mask)
@@ -72,7 +72,7 @@ internal sealed class LegionEcChannel : IDisposable
 
         Retry(() => Locked(() =>
         {
-            var current = ReadCore(address);
+            var current = ReadStable(address);
             var target = (byte)((current & ~mask) | (value & mask));
 
             if (current == target)
@@ -80,7 +80,7 @@ internal sealed class LegionEcChannel : IDisposable
 
             WriteCore(address, target);
 
-            var actual = ReadCore(address);
+            var actual = ReadStable(address);
             if ((actual & mask) != (target & mask))
                 throw new IOException($"EC readback mismatch. [address={address:X4}, expected={target:X2}, actual={actual:X2}]");
 
@@ -115,6 +115,22 @@ internal sealed class LegionEcChannel : IDisposable
         WaitFor(InputFull, 0);
         // An empty input buffer only means the byte was taken, not that the EC task finished.
         Thread.Sleep(100);
+    }
+
+    // The Windows ACPI driver does not take the shared mutex. Its burst acknowledge (0x90) can end up
+    // in place of a reply, and must never become the base of a read-modify-write.
+    private byte ReadStable(ushort address)
+    {
+        var previous = ReadCore(address);
+        for (var i = 0; i < 4; i++)
+        {
+            var current = ReadCore(address);
+            if (current == previous)
+                return current;
+            previous = current;
+        }
+
+        throw new IOException($"EC reads do not settle. [address={address:X4}]");
     }
 
     private byte ReadCore(ushort address)
